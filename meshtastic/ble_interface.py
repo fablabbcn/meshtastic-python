@@ -8,7 +8,7 @@ import sys
 import time
 import io
 from threading import Thread, Event
-from typing import List, Optional
+from typing import Any, List, Optional
 
 import google.protobuf
 from bleak import BleakClient, BleakScanner, BLEDevice
@@ -30,8 +30,22 @@ logger = logging.getLogger(__name__)
 class BLEInterface(MeshInterface):
     """MeshInterface using BLE to connect to devices."""
 
+    # Declared at class level: close() may run during __init__ (connect-failure
+    # path) before the atexit handler is assigned further down in __init__.
+    _exit_handler: Optional[Any]
+
     class BLEError(Exception):
         """An exception class for BLE errors."""
+
+        DEVICE_NOT_FOUND = "device_not_found"
+        MULTIPLE_DEVICES = "multiple_devices"
+        READ_ERROR = "read_error"
+        WRITE_ERROR = "write_error"
+        UNKNOWN = "unknown"
+
+        def __init__(self, message: str, kind: str = UNKNOWN):
+            super().__init__(message)
+            self.kind = kind
 
     def __init__( # pylint: disable=R0917
         self,
@@ -46,6 +60,7 @@ class BLEInterface(MeshInterface):
         )
 
         self.should_read = False
+        self._closing = False
 
         logger.debug("Threads starting")
         self._want_receive = True
@@ -84,7 +99,7 @@ class BLEInterface(MeshInterface):
         # We MUST run atexit (if we can) because otherwise (at least on linux) the BLE device is not disconnected
         # and future connection attempts will fail.  (BlueZ kinda sucks)
         # Note: the on disconnected callback will call our self.close which will make us nicely wait for threads to exit
-        self._exit_handler = atexit.register(self.client.disconnect)
+        self._exit_handler: Optional[Any] = atexit.register(self.client.disconnect)
 
     def __repr__(self):
         rep = f"BLEInterface(address={self.client.address if self.client else None!r}"
@@ -157,11 +172,13 @@ class BLEInterface(MeshInterface):
 
         if len(addressed_devices) == 0:
             raise BLEInterface.BLEError(
-                f"No Meshtastic BLE peripheral with identifier or address '{address}' found. Try --ble-scan to find it."
+                f"No Meshtastic BLE peripheral with identifier or address '{address}' found. Try --ble-scan to find it.",
+                BLEInterface.BLEError.DEVICE_NOT_FOUND,
             )
         if len(addressed_devices) > 1:
             raise BLEInterface.BLEError(
-                f"More than one Meshtastic BLE peripheral with identifier or address '{address}' found."
+                f"More than one Meshtastic BLE peripheral with identifier or address '{address}' found.",
+                BLEInterface.BLEError.MULTIPLE_DEVICES,
             )
         return addressed_devices[0]
 
@@ -204,7 +221,10 @@ class BLEInterface(MeshInterface):
                             logger.debug(f"Device disconnected, shutting down {e}")
                             self._want_receive = False
                         else:
-                            raise BLEInterface.BLEError("Error reading BLE") from e
+                            raise BLEInterface.BLEError(
+                                "Error reading BLE",
+                                BLEInterface.BLEError.READ_ERROR,
+                            ) from e
                     if not b:
                         if retries < 5:
                             time.sleep(0.1)
@@ -227,19 +247,24 @@ class BLEInterface(MeshInterface):
                 # search Bleak src for org.bluez.Error.InProgress
             except Exception as e:
                 raise BLEInterface.BLEError(
-                    "Error writing BLE (are you in the 'bluetooth' user group? did you enter the pairing PIN on your computer?)"
+                    "Error writing BLE (are you in the 'bluetooth' user group? did you enter the pairing PIN on your computer?)",
+                    BLEInterface.BLEError.WRITE_ERROR,
                 ) from e
             # Allow to propagate and then make sure we read
             time.sleep(0.01)
             self.should_read = True
 
     def close(self) -> None:
-        try:
-            MeshInterface.close(self)
-        except Exception as e:
-            logger.error(f"Error closing mesh interface: {e}")
+        if self._closing:
+            return
+        self._closing = True
 
-        if self._want_receive:
+        try:
+            try:
+                MeshInterface.close(self)
+            except Exception as e:
+                logger.error(f"Error closing mesh interface: {e}")
+
             self._want_receive = False  # Tell the thread we want it to stop
             if self._receiveThread:
                 self._receiveThread.join(
@@ -247,12 +272,17 @@ class BLEInterface(MeshInterface):
                 )  # If bleak is hung, don't wait for the thread to exit (it is critical we disconnect)
                 self._receiveThread = None
 
-        if self.client:
-            atexit.unregister(self._exit_handler)
-            self.client.disconnect()
-            self.client.close()
-            self.client = None
-        self._disconnected() # send the disconnected indicator up to clients
+            if self.client:
+                self.client.disconnect()
+                self.client.close()
+                if self._exit_handler is not None:
+                    atexit.unregister(self._exit_handler)
+                self.client = None
+            self._disconnected()
+        except BaseException:
+            # Keep successful closes idempotent, but allow failed cleanup to retry.
+            self._closing = False
+            raise
 
 
 class BLEClient:

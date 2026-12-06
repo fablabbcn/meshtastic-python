@@ -49,6 +49,8 @@ from meshtastic.util import (
 
 logger = logging.getLogger(__name__)
 
+WANT_CONFIG_RETRY_SECS = 3.0
+
 def _timeago(delta_secs: int) -> str:
     """Convert a number of seconds in the past into a short, friendly string
     e.g. "now", "30 sec ago",  "1 hour ago"
@@ -687,6 +689,13 @@ class MeshInterface:  # pylint: disable=R0902
 
     def onResponseTraceRoute(self, p: dict):
         """on response for trace route"""
+        if p["decoded"]["portnum"] == "ROUTING_APP":
+            error = p["decoded"]["routing"]["errorReason"]
+            if error != "NONE":
+                print(f"Traceroute failed: {error}")
+            self._acknowledgment.receivedTraceRoute = True
+            return
+
         UNK_SNR = -128 # Value representing unknown SNR
 
         routeDiscovery = mesh_pb2.RouteDiscovery()
@@ -1123,12 +1132,23 @@ class MeshInterface:  # pylint: disable=R0902
 
     def _waitConnected(self, timeout=30.0):
         """Block until the initial node db download is complete, or timeout
-        and raise an exception"""
+        and raise an exception
+
+        A radio that is restarting when we connect can drop our want_config, and
+        then never sends its config. While nothing of the config has arrived,
+        ask again every WANT_CONFIG_RETRY_SECS."""
         if not self.noProto:
-            if not self.isConnected.wait(timeout):  # timeout after x seconds
-                raise MeshInterface.MeshInterfaceError(
-                    "Timed out waiting for connection completion"
-                )
+            deadline = time.monotonic() + timeout
+            while not self.isConnected.wait(
+                max(0.0, min(WANT_CONFIG_RETRY_SECS, deadline - time.monotonic()))
+            ):
+                if time.monotonic() >= deadline:
+                    raise MeshInterface.MeshInterfaceError(
+                        "Timed out waiting for connection completion"
+                    )
+                if self.myInfo is None:
+                    logger.info("No reply to want_config, sending it again")
+                    self._startConfig()
 
         # If we failed while connecting, raise the connection to the client
         if self.failure:
@@ -1341,7 +1361,7 @@ class MeshInterface:  # pylint: disable=R0902
             try:
                 newpos = self._fixupPosition(node["position"])
                 node["position"] = newpos
-            except:
+            except (KeyError, TypeError):
                 logger.debug("Node without position")
 
             # no longer necessary since we're mutating directly in nodesByNum via _getOrCreateByNum
@@ -1401,7 +1421,7 @@ class MeshInterface:  # pylint: disable=R0902
 
             self._startConfig()  # redownload the node db etc...
 
-        elif fromRadio.HasField("config") or fromRadio.HasField("moduleConfig"):
+        elif fromRadio.HasField("config"):
             if fromRadio.config.HasField("device"):
                 self.localNode.localConfig.device.CopyFrom(fromRadio.config.device)
             elif fromRadio.config.HasField("position"):
@@ -1422,57 +1442,11 @@ class MeshInterface:  # pylint: disable=R0902
                 self.localNode.localConfig.security.CopyFrom(
                     fromRadio.config.security
                 )
-            elif fromRadio.moduleConfig.HasField("mqtt"):
-                self.localNode.moduleConfig.mqtt.CopyFrom(fromRadio.moduleConfig.mqtt)
-            elif fromRadio.moduleConfig.HasField("serial"):
-                self.localNode.moduleConfig.serial.CopyFrom(
-                    fromRadio.moduleConfig.serial
-                )
-            elif fromRadio.moduleConfig.HasField("external_notification"):
-                self.localNode.moduleConfig.external_notification.CopyFrom(
-                    fromRadio.moduleConfig.external_notification
-                )
-            elif fromRadio.moduleConfig.HasField("store_forward"):
-                self.localNode.moduleConfig.store_forward.CopyFrom(
-                    fromRadio.moduleConfig.store_forward
-                )
-            elif fromRadio.moduleConfig.HasField("range_test"):
-                self.localNode.moduleConfig.range_test.CopyFrom(
-                    fromRadio.moduleConfig.range_test
-                )
-            elif fromRadio.moduleConfig.HasField("telemetry"):
-                self.localNode.moduleConfig.telemetry.CopyFrom(
-                    fromRadio.moduleConfig.telemetry
-                )
-            elif fromRadio.moduleConfig.HasField("canned_message"):
-                self.localNode.moduleConfig.canned_message.CopyFrom(
-                    fromRadio.moduleConfig.canned_message
-                )
-            elif fromRadio.moduleConfig.HasField("audio"):
-                self.localNode.moduleConfig.audio.CopyFrom(fromRadio.moduleConfig.audio)
-            elif fromRadio.moduleConfig.HasField("remote_hardware"):
-                self.localNode.moduleConfig.remote_hardware.CopyFrom(
-                    fromRadio.moduleConfig.remote_hardware
-                )
-            elif fromRadio.moduleConfig.HasField("neighbor_info"):
-                self.localNode.moduleConfig.neighbor_info.CopyFrom(
-                    fromRadio.moduleConfig.neighbor_info
-                )
-            elif fromRadio.moduleConfig.HasField("detection_sensor"):
-                self.localNode.moduleConfig.detection_sensor.CopyFrom(
-                    fromRadio.moduleConfig.detection_sensor
-                )
-            elif fromRadio.moduleConfig.HasField("ambient_lighting"):
-                self.localNode.moduleConfig.ambient_lighting.CopyFrom(
-                    fromRadio.moduleConfig.ambient_lighting
-                )
-            elif fromRadio.moduleConfig.HasField("paxcounter"):
-                self.localNode.moduleConfig.paxcounter.CopyFrom(
-                    fromRadio.moduleConfig.paxcounter
-                )
-            elif fromRadio.moduleConfig.HasField("traffic_management"):
-                self.localNode.moduleConfig.traffic_management.CopyFrom(
-                    fromRadio.moduleConfig.traffic_management
+        elif fromRadio.HasField("moduleConfig"):
+            variant = fromRadio.moduleConfig.WhichOneof("payload_variant")
+            if variant:
+                getattr(self.localNode.moduleConfig, variant).CopyFrom(
+                    getattr(fromRadio.moduleConfig, variant)
                 )
 
         else:
@@ -1509,7 +1483,7 @@ class MeshInterface:  # pylint: disable=R0902
 
         try:
             return self.nodesByNum[num]["user"]["id"]  # type: ignore[index]
-        except:
+        except (KeyError, TypeError):
             logger.debug(f"Node {num} not found for fromId")
             return None
 

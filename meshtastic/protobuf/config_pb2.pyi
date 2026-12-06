@@ -40,7 +40,7 @@ class Config(google.protobuf.message.Message):
             DESCRIPTOR: google.protobuf.descriptor.EnumDescriptor
             CLIENT: Config.DeviceConfig._Role.ValueType  # 0
             """
-            Description: App connected or stand alone messaging device.
+            Description: App connected or standalone messaging device.
             Technical Details: Default Role
             """
             CLIENT_MUTE: Config.DeviceConfig._Role.ValueType  # 1
@@ -97,7 +97,7 @@ class Config(google.protobuf.message.Message):
             """
             LOST_AND_FOUND: Config.DeviceConfig._Role.ValueType  # 9
             """
-            Description: Broadcasts location as message to default channel regularly for to assist with device recovery.
+            Description: Broadcasts location as message to default channel regularly to assist with device recovery.
             Technical Details: Used to automatically send a text message to the mesh
                with the current position of the device on a frequent interval:
                "I'm lost! Position: lat / long"
@@ -132,7 +132,7 @@ class Config(google.protobuf.message.Message):
 
         CLIENT: Config.DeviceConfig.Role.ValueType  # 0
         """
-        Description: App connected or stand alone messaging device.
+        Description: App connected or standalone messaging device.
         Technical Details: Default Role
         """
         CLIENT_MUTE: Config.DeviceConfig.Role.ValueType  # 1
@@ -189,7 +189,7 @@ class Config(google.protobuf.message.Message):
         """
         LOST_AND_FOUND: Config.DeviceConfig.Role.ValueType  # 9
         """
-        Description: Broadcasts location as message to default channel regularly for to assist with device recovery.
+        Description: Broadcasts location as message to default channel regularly to assist with device recovery.
         Technical Details: Used to automatically send a text message to the mesh
            with the current position of the device on a frequent interval:
            "I'm lost! Position: lat / long"
@@ -236,12 +236,12 @@ class Config(google.protobuf.message.Message):
             LOCAL_ONLY: Config.DeviceConfig._RebroadcastMode.ValueType  # 2
             """
             Ignores observed messages from foreign meshes that are open or those which it cannot decrypt.
-            Only rebroadcasts message on the nodes local primary / secondary channels.
+            Only rebroadcasts messages on the node's local primary / secondary channels.
             """
             KNOWN_ONLY: Config.DeviceConfig._RebroadcastMode.ValueType  # 3
             """
             Ignores observed messages from foreign meshes like LOCAL_ONLY,
-            but takes it step further by also ignoring messages from nodenums not in the node's known list (NodeDB)
+            but takes it a step further by also ignoring messages from nodenums not in the node's known list (NodeDB)
             """
             NONE: Config.DeviceConfig._RebroadcastMode.ValueType  # 4
             """
@@ -271,12 +271,12 @@ class Config(google.protobuf.message.Message):
         LOCAL_ONLY: Config.DeviceConfig.RebroadcastMode.ValueType  # 2
         """
         Ignores observed messages from foreign meshes that are open or those which it cannot decrypt.
-        Only rebroadcasts message on the nodes local primary / secondary channels.
+        Only rebroadcasts messages on the node's local primary / secondary channels.
         """
         KNOWN_ONLY: Config.DeviceConfig.RebroadcastMode.ValueType  # 3
         """
         Ignores observed messages from foreign meshes like LOCAL_ONLY,
-        but takes it step further by also ignoring messages from nodenums not in the node's known list (NodeDB)
+        but takes it a step further by also ignoring messages from nodenums not in the node's known list (NodeDB)
         """
         NONE: Config.DeviceConfig.RebroadcastMode.ValueType  # 4
         """
@@ -393,7 +393,7 @@ class Config(google.protobuf.message.Message):
         node_info_broadcast_secs: builtins.int
         """
         Send our nodeinfo this often
-        Defaults to 900 Seconds (15 minutes)
+        Defaults to 10800 seconds (3 hours), minimum 3600 (1 hour)
         """
         double_tap_as_button_press: builtins.bool
         """
@@ -611,7 +611,7 @@ class Config(google.protobuf.message.Message):
         position_broadcast_secs: builtins.int
         """
         We should send our position this often (but only if it has changed significantly)
-        Defaults to 15 minutes
+        Defaults to 1 hour (12 hours on routers)
         """
         position_broadcast_smart_enabled: builtins.bool
         """
@@ -630,7 +630,7 @@ class Config(google.protobuf.message.Message):
         gps_update_interval: builtins.int
         """
         How often should we try to get GPS position (in seconds)
-        or zero for the default of once every 30 seconds
+        or zero for the default of once every 2 minutes (24 hours on routers)
         or a very large value (maxint) to update only once at boot.
         """
         gps_attempt_time: builtins.int
@@ -705,7 +705,7 @@ class Config(google.protobuf.message.Message):
         POWERMON_ENABLES_FIELD_NUMBER: builtins.int
         is_power_saving: builtins.bool
         """
-        Description: Will sleep everything as much as possible, for the tracker and sensor role this will also include the lora radio.
+        Description: Will sleep everything as much as possible, for the Tracker and Sensor roles this also includes the LoRa radio.
         Don't use this setting if you want to use your device with the phone apps or are using a device without a user button.
         Technical Details: Works for ESP32 devices and NRF52 devices in the Sensor or Tracker roles
         """
@@ -950,7 +950,8 @@ class Config(google.protobuf.message.Message):
 
         class DeprecatedGpsCoordinateFormat(_DeprecatedGpsCoordinateFormat, metaclass=_DeprecatedGpsCoordinateFormatEnumTypeWrapper):
             """
-            Deprecated in 2.7.4: Unused
+            Unused. Kept so the deprecated gps_format field still has a type; when
+            firmware stopped reading that field is recorded on the field itself.
             """
 
         UNUSED: Config.DisplayConfig.DeprecatedGpsCoordinateFormat.ValueType  # 0
@@ -1010,6 +1011,10 @@ class Config(google.protobuf.message.Message):
             """
             Can not be auto detected but set by proto. Used for 128x128 screens
             """
+            OLED_SH1107_ROTATED: Config.DisplayConfig._OledType.ValueType  # 5
+            """
+            Can not be auto detected but set by proto. Used for 64x128 rotated screens
+            """
 
         class OledType(_OledType, metaclass=_OledTypeEnumTypeWrapper):
             """
@@ -1036,6 +1041,10 @@ class Config(google.protobuf.message.Message):
         """
         Can not be auto detected but set by proto. Used for 128x128 screens
         """
+        OLED_SH1107_ROTATED: Config.DisplayConfig.OledType.ValueType  # 5
+        """
+        Can not be auto detected but set by proto. Used for 64x128 rotated screens
+        """
 
         class _DisplayMode:
             ValueType = typing.NewType("ValueType", builtins.int)
@@ -1057,7 +1066,7 @@ class Config(google.protobuf.message.Message):
             """
             COLOR: Config.DisplayConfig._DisplayMode.ValueType  # 3
             """
-            TFT Full Color Displays (not implemented yet)
+            TFT Full Color Displays, which select the MUI
             """
 
         class DisplayMode(_DisplayMode, metaclass=_DisplayModeEnumTypeWrapper): ...
@@ -1075,7 +1084,7 @@ class Config(google.protobuf.message.Message):
         """
         COLOR: Config.DisplayConfig.DisplayMode.ValueType  # 3
         """
-        TFT Full Color Displays (not implemented yet)
+        TFT Full Color Displays, which select the MUI
         """
 
         class _CompassOrientation:
@@ -1168,11 +1177,10 @@ class Config(google.protobuf.message.Message):
         screen_on_secs: builtins.int
         """
         Number of seconds the screen stays on after pressing the user button or receiving a message
-        0 for default of one minute MAXUINT for always on
+        0 for default of ten minutes, MAXUINT for always on
         """
         gps_format: global___Config.DisplayConfig.DeprecatedGpsCoordinateFormat.ValueType
         """
-        Deprecated in 2.7.4: Unused
         How the GPS coordinates are formatted on the OLED screen.
         """
         auto_screen_carousel_secs: builtins.int
@@ -1287,7 +1295,7 @@ class Config(google.protobuf.message.Message):
             """
             ANZ: Config.LoRaConfig._RegionCode.ValueType  # 6
             """
-            Australia / New Zealand
+            Australia / Brazil / New Zealand (915-928MHz)
             """
             KR: Config.LoRaConfig._RegionCode.ValueType  # 7
             """
@@ -1369,6 +1377,52 @@ class Config(google.protobuf.message.Message):
             """
             Brazil 902MHz
             """
+            ITU1_2M: Config.LoRaConfig._RegionCode.ValueType  # 27
+            """
+            ITU Region 1 Amateur Radio 2m band (144-146 MHz)
+            """
+            ITU2_2M: Config.LoRaConfig._RegionCode.ValueType  # 28
+            """
+            ITU Region 2 Amateur Radio 2m band (144-148 MHz)
+            """
+            EU_866: Config.LoRaConfig._RegionCode.ValueType  # 29
+            """
+            EU 866MHz band (Band no. 47b of 2006/771/EC and subsequent amendments) for Non-specific short-range devices (SRD)
+            """
+            EU_874: Config.LoRaConfig._RegionCode.ValueType  # 30
+            """
+            EU 874MHz and 917MHz bands (Band no. 1 and 4 of 2022/172/EC and subsequent amendments) for Non-specific short-range devices (SRD)
+            """
+            EU_917: Config.LoRaConfig._RegionCode.ValueType  # 31
+            EU_N_868: Config.LoRaConfig._RegionCode.ValueType  # 32
+            """
+            EU 868MHz band, with narrow presets
+            """
+            ITU3_2M: Config.LoRaConfig._RegionCode.ValueType  # 33
+            """
+            ITU Region 3 Amateur Radio 2m band (144-148 MHz)
+            """
+            ITU1_70CM: Config.LoRaConfig._RegionCode.ValueType  # 34
+            """
+            ITU Region 1 Amateur Radio 70cm band (430-440 MHz)
+            """
+            ITU2_70CM: Config.LoRaConfig._RegionCode.ValueType  # 35
+            """
+            ITU Region 2 Amateur Radio 70cm band (420-450 MHz)
+            Note: Some countries do not allocate 420-430 MHz or 440-450 MHz.
+            Check local law!
+            """
+            ITU3_70CM: Config.LoRaConfig._RegionCode.ValueType  # 36
+            """
+            ITU Region 3 Amateur Radio 70cm band (430-450 MHz)
+            Note: Some countries do not allocate 440-450 MHz. Check local law!
+            """
+            ITU2_125CM: Config.LoRaConfig._RegionCode.ValueType  # 37
+            """
+            ITU Region 2 Amateur Radio 1.25m '125cm' band (220-225 MHz)
+            Note: Some countries do not allocate 220-222 MHz (Ex: USA/Canada).
+            Check local law!
+            """
 
         class RegionCode(_RegionCode, metaclass=_RegionCodeEnumTypeWrapper): ...
         UNSET: Config.LoRaConfig.RegionCode.ValueType  # 0
@@ -1397,7 +1451,7 @@ class Config(google.protobuf.message.Message):
         """
         ANZ: Config.LoRaConfig.RegionCode.ValueType  # 6
         """
-        Australia / New Zealand
+        Australia / Brazil / New Zealand (915-928MHz)
         """
         KR: Config.LoRaConfig.RegionCode.ValueType  # 7
         """
@@ -1479,6 +1533,52 @@ class Config(google.protobuf.message.Message):
         """
         Brazil 902MHz
         """
+        ITU1_2M: Config.LoRaConfig.RegionCode.ValueType  # 27
+        """
+        ITU Region 1 Amateur Radio 2m band (144-146 MHz)
+        """
+        ITU2_2M: Config.LoRaConfig.RegionCode.ValueType  # 28
+        """
+        ITU Region 2 Amateur Radio 2m band (144-148 MHz)
+        """
+        EU_866: Config.LoRaConfig.RegionCode.ValueType  # 29
+        """
+        EU 866MHz band (Band no. 47b of 2006/771/EC and subsequent amendments) for Non-specific short-range devices (SRD)
+        """
+        EU_874: Config.LoRaConfig.RegionCode.ValueType  # 30
+        """
+        EU 874MHz and 917MHz bands (Band no. 1 and 4 of 2022/172/EC and subsequent amendments) for Non-specific short-range devices (SRD)
+        """
+        EU_917: Config.LoRaConfig.RegionCode.ValueType  # 31
+        EU_N_868: Config.LoRaConfig.RegionCode.ValueType  # 32
+        """
+        EU 868MHz band, with narrow presets
+        """
+        ITU3_2M: Config.LoRaConfig.RegionCode.ValueType  # 33
+        """
+        ITU Region 3 Amateur Radio 2m band (144-148 MHz)
+        """
+        ITU1_70CM: Config.LoRaConfig.RegionCode.ValueType  # 34
+        """
+        ITU Region 1 Amateur Radio 70cm band (430-440 MHz)
+        """
+        ITU2_70CM: Config.LoRaConfig.RegionCode.ValueType  # 35
+        """
+        ITU Region 2 Amateur Radio 70cm band (420-450 MHz)
+        Note: Some countries do not allocate 420-430 MHz or 440-450 MHz.
+        Check local law!
+        """
+        ITU3_70CM: Config.LoRaConfig.RegionCode.ValueType  # 36
+        """
+        ITU Region 3 Amateur Radio 70cm band (430-450 MHz)
+        Note: Some countries do not allocate 440-450 MHz. Check local law!
+        """
+        ITU2_125CM: Config.LoRaConfig.RegionCode.ValueType  # 37
+        """
+        ITU Region 2 Amateur Radio 1.25m '125cm' band (220-225 MHz)
+        Note: Some countries do not allocate 220-222 MHz (Ex: USA/Canada).
+        Check local law!
+        """
 
         class _ModemPreset:
             ValueType = typing.NewType("ValueType", builtins.int)
@@ -1498,7 +1598,7 @@ class Config(google.protobuf.message.Message):
             VERY_LONG_SLOW: Config.LoRaConfig._ModemPreset.ValueType  # 2
             """
             Very Long Range - Slow
-            Deprecated in 2.5: Works only with txco and is unusably slow
+            Deprecated: works only with a TCXO and is unusably slow.
             """
             MEDIUM_SLOW: Config.LoRaConfig._ModemPreset.ValueType  # 3
             """
@@ -1523,13 +1623,62 @@ class Config(google.protobuf.message.Message):
             SHORT_TURBO: Config.LoRaConfig._ModemPreset.ValueType  # 8
             """
             Short Range - Turbo
-            This is the fastest preset and the only one with 500kHz bandwidth.
+            This is the fastest preset, and one of three with 500kHz bandwidth.
             It is not legal to use in all regions due to this wider bandwidth.
             """
             LONG_TURBO: Config.LoRaConfig._ModemPreset.ValueType  # 9
             """
             Long Range - Turbo
-            This preset performs similarly to LongFast, but with 500Khz bandwidth.
+            This preset performs similarly to LongFast, but with 500kHz bandwidth.
+            """
+            LITE_FAST: Config.LoRaConfig._ModemPreset.ValueType  # 10
+            """
+            Lite Fast
+            Medium range preset optimized for EU 866MHz SRD band with 125kHz bandwidth.
+            Comparable link budget to MEDIUM_FAST but compliant with Band no. 47b of 2006/771/EC.
+            """
+            LITE_SLOW: Config.LoRaConfig._ModemPreset.ValueType  # 11
+            """
+            Lite Slow
+            Medium-to-moderate range preset optimized for EU 866MHz SRD band with 125kHz bandwidth.
+            Comparable link budget to LONG_FAST but compliant with Band no. 47b of 2006/771/EC.
+            """
+            NARROW_FAST: Config.LoRaConfig._ModemPreset.ValueType  # 12
+            """
+            Narrow Fast
+            Medium-to-moderate range preset optimized for EU 868MHz band with 62.5kHz bandwidth.
+            Comparable link budget to SHORT_SLOW, but with half the data rate.
+            Intended to avoid interference with other devices.
+            """
+            NARROW_SLOW: Config.LoRaConfig._ModemPreset.ValueType  # 13
+            """
+            Narrow Slow
+            Moderate range preset optimized for EU 868MHz band with 62.5kHz bandwidth.
+            Comparable link budget and data rate to LONG_FAST.
+            """
+            TINY_FAST: Config.LoRaConfig._ModemPreset.ValueType  # 14
+            """
+            Tiny Fast
+            Preset optimized for compliance with Amateur Radio restrictions with 20kHz bandwidth.
+            Many regions limit data transmission bandwidth in lower amateur bands (2 Meter).
+            Note: TCXO with tight tolerances (±5 ppm or better) is *absolutely required* at these narrow bandwidths.
+            Only compatible with SX127x and SX126x chipsets.
+            Comparable link budget and data rate to LONG_FAST.
+            """
+            TINY_SLOW: Config.LoRaConfig._ModemPreset.ValueType  # 15
+            """
+            Tiny Slow
+            Preset optimized for compliance with Amateur Radio restrictions with 20kHz bandwidth.
+            Many regions limit data transmission bandwidth in lower amateur bands (2 Meter).
+            Note: TCXO with tight tolerances (±5 ppm or better) is *absolutely required* at these narrow bandwidths.
+            Only compatible with SX127x and SX126x chipsets.
+            Comparable link budget and data rate to LONG_MODERATE.
+            """
+            MEDIUM_TURBO: Config.LoRaConfig._ModemPreset.ValueType  # 16
+            """
+            Medium Range - Turbo
+            This preset performs similarly to MEDIUM_FAST, but with 500kHz bandwidth.
+            It is not legal to use in all regions due to this wider bandwidth.
             """
 
         class ModemPreset(_ModemPreset, metaclass=_ModemPresetEnumTypeWrapper):
@@ -1550,7 +1699,7 @@ class Config(google.protobuf.message.Message):
         VERY_LONG_SLOW: Config.LoRaConfig.ModemPreset.ValueType  # 2
         """
         Very Long Range - Slow
-        Deprecated in 2.5: Works only with txco and is unusably slow
+        Deprecated: works only with a TCXO and is unusably slow.
         """
         MEDIUM_SLOW: Config.LoRaConfig.ModemPreset.ValueType  # 3
         """
@@ -1575,13 +1724,103 @@ class Config(google.protobuf.message.Message):
         SHORT_TURBO: Config.LoRaConfig.ModemPreset.ValueType  # 8
         """
         Short Range - Turbo
-        This is the fastest preset and the only one with 500kHz bandwidth.
+        This is the fastest preset, and one of three with 500kHz bandwidth.
         It is not legal to use in all regions due to this wider bandwidth.
         """
         LONG_TURBO: Config.LoRaConfig.ModemPreset.ValueType  # 9
         """
         Long Range - Turbo
-        This preset performs similarly to LongFast, but with 500Khz bandwidth.
+        This preset performs similarly to LongFast, but with 500kHz bandwidth.
+        """
+        LITE_FAST: Config.LoRaConfig.ModemPreset.ValueType  # 10
+        """
+        Lite Fast
+        Medium range preset optimized for EU 866MHz SRD band with 125kHz bandwidth.
+        Comparable link budget to MEDIUM_FAST but compliant with Band no. 47b of 2006/771/EC.
+        """
+        LITE_SLOW: Config.LoRaConfig.ModemPreset.ValueType  # 11
+        """
+        Lite Slow
+        Medium-to-moderate range preset optimized for EU 866MHz SRD band with 125kHz bandwidth.
+        Comparable link budget to LONG_FAST but compliant with Band no. 47b of 2006/771/EC.
+        """
+        NARROW_FAST: Config.LoRaConfig.ModemPreset.ValueType  # 12
+        """
+        Narrow Fast
+        Medium-to-moderate range preset optimized for EU 868MHz band with 62.5kHz bandwidth.
+        Comparable link budget to SHORT_SLOW, but with half the data rate.
+        Intended to avoid interference with other devices.
+        """
+        NARROW_SLOW: Config.LoRaConfig.ModemPreset.ValueType  # 13
+        """
+        Narrow Slow
+        Moderate range preset optimized for EU 868MHz band with 62.5kHz bandwidth.
+        Comparable link budget and data rate to LONG_FAST.
+        """
+        TINY_FAST: Config.LoRaConfig.ModemPreset.ValueType  # 14
+        """
+        Tiny Fast
+        Preset optimized for compliance with Amateur Radio restrictions with 20kHz bandwidth.
+        Many regions limit data transmission bandwidth in lower amateur bands (2 Meter).
+        Note: TCXO with tight tolerances (±5 ppm or better) is *absolutely required* at these narrow bandwidths.
+        Only compatible with SX127x and SX126x chipsets.
+        Comparable link budget and data rate to LONG_FAST.
+        """
+        TINY_SLOW: Config.LoRaConfig.ModemPreset.ValueType  # 15
+        """
+        Tiny Slow
+        Preset optimized for compliance with Amateur Radio restrictions with 20kHz bandwidth.
+        Many regions limit data transmission bandwidth in lower amateur bands (2 Meter).
+        Note: TCXO with tight tolerances (±5 ppm or better) is *absolutely required* at these narrow bandwidths.
+        Only compatible with SX127x and SX126x chipsets.
+        Comparable link budget and data rate to LONG_MODERATE.
+        """
+        MEDIUM_TURBO: Config.LoRaConfig.ModemPreset.ValueType  # 16
+        """
+        Medium Range - Turbo
+        This preset performs similarly to MEDIUM_FAST, but with 500kHz bandwidth.
+        It is not legal to use in all regions due to this wider bandwidth.
+        """
+
+        class _FEM_LNA_Mode:
+            ValueType = typing.NewType("ValueType", builtins.int)
+            V: typing_extensions.TypeAlias = ValueType
+
+        class _FEM_LNA_ModeEnumTypeWrapper(google.protobuf.internal.enum_type_wrapper._EnumTypeWrapper[Config.LoRaConfig._FEM_LNA_Mode.ValueType], builtins.type):
+            DESCRIPTOR: google.protobuf.descriptor.EnumDescriptor
+            DISABLED: Config.LoRaConfig._FEM_LNA_Mode.ValueType  # 0
+            """
+            FEM_LNA is present but disabled
+            """
+            ENABLED: Config.LoRaConfig._FEM_LNA_Mode.ValueType  # 1
+            """
+            FEM_LNA is present and enabled
+            """
+            NOT_PRESENT: Config.LoRaConfig._FEM_LNA_Mode.ValueType  # 2
+            """
+            FEM_LNA is not present on the device
+            """
+            AUTO: Config.LoRaConfig._FEM_LNA_Mode.ValueType  # 3
+            """
+            FEM_LNA is present; the firmware switches it in or bypasses it from the measured noise floor
+            """
+
+        class FEM_LNA_Mode(_FEM_LNA_Mode, metaclass=_FEM_LNA_ModeEnumTypeWrapper): ...
+        DISABLED: Config.LoRaConfig.FEM_LNA_Mode.ValueType  # 0
+        """
+        FEM_LNA is present but disabled
+        """
+        ENABLED: Config.LoRaConfig.FEM_LNA_Mode.ValueType  # 1
+        """
+        FEM_LNA is present and enabled
+        """
+        NOT_PRESENT: Config.LoRaConfig.FEM_LNA_Mode.ValueType  # 2
+        """
+        FEM_LNA is not present on the device
+        """
+        AUTO: Config.LoRaConfig.FEM_LNA_Mode.ValueType  # 3
+        """
+        FEM_LNA is present; the firmware switches it in or bypasses it from the measured noise floor
         """
 
         USE_PRESET_FIELD_NUMBER: builtins.int
@@ -1602,10 +1841,15 @@ class Config(google.protobuf.message.Message):
         IGNORE_INCOMING_FIELD_NUMBER: builtins.int
         IGNORE_MQTT_FIELD_NUMBER: builtins.int
         CONFIG_OK_TO_MQTT_FIELD_NUMBER: builtins.int
+        FEM_LNA_MODE_FIELD_NUMBER: builtins.int
+        SERIAL_HAL_ONLY_FIELD_NUMBER: builtins.int
+        TRANSPARENT_MODE_FIELD_NUMBER: builtins.int
         use_preset: builtins.bool
         """
-        When enabled, the `modem_preset` fields will be adhered to, else the `bandwidth`/`spread_factor`/`coding_rate`
-        will be taked from their respective manually defined fields
+        When enabled, the `modem_preset` sets the bandwidth and spread factor, and the
+        `bandwidth`/`spread_factor` fields are ignored. `coding_rate` is the exception:
+        see that field. When disabled, all three are taken from their respective
+        manually defined fields.
         """
         modem_preset: global___Config.LoRaConfig.ModemPreset.ValueType
         """
@@ -1613,23 +1857,40 @@ class Config(google.protobuf.message.Message):
         As a heuristic: If bandwidth is specified, do not use modem_config.
         Because protobufs take ZERO space when the value is zero this works out nicely.
         This value is replaced by bandwidth/spread_factor/coding_rate.
+        The one exception is `coding_rate`, which can raise the preset's coding rate
+        without moving off the preset; see that field.
         If you'd like to experiment with other options add them to MeshRadio.cpp in the device code.
         """
         bandwidth: builtins.int
         """
-        Bandwidth in MHz
+        Bandwidth in kHz
         Certain bandwidth numbers are 'special' and will be converted to the
-        appropriate floating point value: 31 -> 31.25MHz
+        appropriate floating point value: 31 -> 31.25kHz
         """
         spread_factor: builtins.int
         """
-        A number from 7 to 12.
+        A number from 5 to 12; firmware replaces a value outside that range with 11.
         Indicates number of chirps per symbol as 1<<spread_factor.
+        RF95 radios additionally reject 5 and 6; that exclusion is per hardware
+        and so is not expressible as a bound here.
         """
         coding_rate: builtins.int
         """
         The denominator of the coding rate.
         ie for 4/5, the value is 5. 4/8 the value is 8.
+
+        With `use_preset` disabled this is the coding rate, 4 through 8; firmware replaces a value outside that range with 5.
+
+        With `use_preset` enabled, since 2.7.18 this raises the preset's coding rate
+        when it is 5 through 8 AND higher than the preset's. A lower value, a value
+        out of range, and 0 all leave the preset's coding rate in place, so 0 is how
+        a client says "use the preset's". Bandwidth and spread factor still come from
+        the preset, and the coding rate travels in the explicit LoRa header, so nodes
+        on the same preset still hear each other either way.
+
+        No bound is stated here because the valid set differs between the two cases:
+        5 through 8 with `use_preset` off, and 0 plus anything from above the preset's
+        own coding rate up to 8 with it on.
         """
         frequency_offset: builtins.float
         """
@@ -1645,7 +1906,7 @@ class Config(google.protobuf.message.Message):
         """
         Maximum number of hops. This can't be greater than 7.
         Default of 3
-        Attempting to set a value > 7 results in the default
+        Values above 7 are treated as 7
         """
         tx_enabled: builtins.bool
         """
@@ -1699,6 +1960,20 @@ class Config(google.protobuf.message.Message):
         """
         Sets the ok_to_mqtt bit on outgoing packets
         """
+        fem_lna_mode: global___Config.LoRaConfig.FEM_LNA_Mode.ValueType
+        """
+        Set whether the LoRa FEM LNA is enabled, disabled, automatic, or not present
+        """
+        serial_hal_only: builtins.bool
+        """
+        Don't use radiolib to initialize the radio, instead listen for a serialHal connection
+        """
+        transparent_mode: builtins.bool
+        """
+        Act as a transparent LoRa modem: run RadioLib on-device but do no encryption, decryption, or mesh routing.
+        The connected client sets the PHY settings via this LoRaConfig, supplies fully-formed (already-encrypted) frames to transmit verbatim,
+        and receives every frame the radio hears delivered raw (never decrypted) back over the API.
+        """
         @property
         def ignore_incoming(self) -> google.protobuf.internal.containers.RepeatedScalarFieldContainer[builtins.int]:
             """
@@ -1728,8 +2003,11 @@ class Config(google.protobuf.message.Message):
             ignore_incoming: collections.abc.Iterable[builtins.int] | None = ...,
             ignore_mqtt: builtins.bool = ...,
             config_ok_to_mqtt: builtins.bool = ...,
+            fem_lna_mode: global___Config.LoRaConfig.FEM_LNA_Mode.ValueType = ...,
+            serial_hal_only: builtins.bool = ...,
+            transparent_mode: builtins.bool = ...,
         ) -> None: ...
-        def ClearField(self, field_name: typing.Literal["bandwidth", b"bandwidth", "channel_num", b"channel_num", "coding_rate", b"coding_rate", "config_ok_to_mqtt", b"config_ok_to_mqtt", "frequency_offset", b"frequency_offset", "hop_limit", b"hop_limit", "ignore_incoming", b"ignore_incoming", "ignore_mqtt", b"ignore_mqtt", "modem_preset", b"modem_preset", "override_duty_cycle", b"override_duty_cycle", "override_frequency", b"override_frequency", "pa_fan_disabled", b"pa_fan_disabled", "region", b"region", "spread_factor", b"spread_factor", "sx126x_rx_boosted_gain", b"sx126x_rx_boosted_gain", "tx_enabled", b"tx_enabled", "tx_power", b"tx_power", "use_preset", b"use_preset"]) -> None: ...
+        def ClearField(self, field_name: typing.Literal["bandwidth", b"bandwidth", "channel_num", b"channel_num", "coding_rate", b"coding_rate", "config_ok_to_mqtt", b"config_ok_to_mqtt", "fem_lna_mode", b"fem_lna_mode", "frequency_offset", b"frequency_offset", "hop_limit", b"hop_limit", "ignore_incoming", b"ignore_incoming", "ignore_mqtt", b"ignore_mqtt", "modem_preset", b"modem_preset", "override_duty_cycle", b"override_duty_cycle", "override_frequency", b"override_frequency", "pa_fan_disabled", b"pa_fan_disabled", "region", b"region", "serial_hal_only", b"serial_hal_only", "spread_factor", b"spread_factor", "sx126x_rx_boosted_gain", b"sx126x_rx_boosted_gain", "transparent_mode", b"transparent_mode", "tx_enabled", b"tx_enabled", "tx_power", b"tx_power", "use_preset", b"use_preset"]) -> None: ...
 
     @typing.final
     class BluetoothConfig(google.protobuf.message.Message):
@@ -1796,6 +2074,83 @@ class Config(google.protobuf.message.Message):
     class SecurityConfig(google.protobuf.message.Message):
         DESCRIPTOR: google.protobuf.descriptor.Descriptor
 
+        class _PacketSignaturePolicy:
+            ValueType = typing.NewType("ValueType", builtins.int)
+            V: typing_extensions.TypeAlias = ValueType
+
+        class _PacketSignaturePolicyEnumTypeWrapper(google.protobuf.internal.enum_type_wrapper._EnumTypeWrapper[Config.SecurityConfig._PacketSignaturePolicy.ValueType], builtins.type):
+            DESCRIPTOR: google.protobuf.descriptor.EnumDescriptor
+            PACKET_SIGNATURE_POLICY_COMPATIBLE: Config.SecurityConfig._PacketSignaturePolicy.ValueType  # 0
+            """
+            Packets are not signed. Unsigned packets are accepted, including from nodes that have signed before,
+            and an unsigned NodeInfo may update such a node's name and role.
+            Signatures are still checked: a signed packet whose signature is malformed or fails verification is
+            dropped. A signature from a node whose key is not yet known cannot be checked, and the packet is
+            accepted as unsigned.
+            This is the default: firmware before 2.8 strips signatures when relaying.
+            """
+            PACKET_SIGNATURE_POLICY_BALANCED: Config.SecurityConfig._PacketSignaturePolicy.ValueType  # 1
+            """
+            Broadcasts are signed, and NodeInfo and position even when unicast. Licensed (ham) mode has no PKI, so it
+            also signs the unicasts PKI would cover; its acks carry an ack proof instead of a signature.
+            Unsigned packets are accepted, including from nodes that have signed before, but an unsigned NodeInfo
+            does not change the name or role of a node that has signed before.
+            Recommended only on a mesh with no relays running firmware older than 2.8: those strip signatures, so a
+            signer's NodeInfo relayed through them arrives unsigned and its name and role changes are not applied.
+            The same holds for a node that has signed before and no longer signs.
+            """
+            PACKET_SIGNATURE_POLICY_STRICT: Config.SecurityConfig._PacketSignaturePolicy.ValueType  # 2
+            """
+            Broadcasts are signed, and NodeInfo and position even when unicast. Licensed (ham) mode has no PKI, so it
+            also signs the unicasts PKI would cover; its acks carry an ack proof instead of a signature.
+            Only packets with a verified signature, or PKI-encrypted packets, are accepted.
+            Unsigned packets are dropped, except acks and other routing packets, which carry their own proof,
+            traceroutes, and key verification messages, which the users' security number authenticates.
+            A signature from a node whose key is not yet known cannot be checked, and the packet is dropped,
+            except a traceroute.
+            """
+
+        class PacketSignaturePolicy(_PacketSignaturePolicy, metaclass=_PacketSignaturePolicyEnumTypeWrapper):
+            """
+            Controls whether the device signs the packets it sends with XEdDSA, and which received packets it accepts.
+            In every mode a packet whose signature is malformed or fails verification is dropped, except a traceroute,
+            and so is a signed NodeInfo whose public key is not the key that signed it or does not hash to the sender's
+            node number.
+            A traceroute is never signed, and a signature on one is ignored: every hop rewrites it.
+            A channel with use_aead set overrides this policy: its packets are never signed, and are not dropped
+            for lacking a signature, because the AES-CCM tag authenticates them.
+            """
+
+        PACKET_SIGNATURE_POLICY_COMPATIBLE: Config.SecurityConfig.PacketSignaturePolicy.ValueType  # 0
+        """
+        Packets are not signed. Unsigned packets are accepted, including from nodes that have signed before,
+        and an unsigned NodeInfo may update such a node's name and role.
+        Signatures are still checked: a signed packet whose signature is malformed or fails verification is
+        dropped. A signature from a node whose key is not yet known cannot be checked, and the packet is
+        accepted as unsigned.
+        This is the default: firmware before 2.8 strips signatures when relaying.
+        """
+        PACKET_SIGNATURE_POLICY_BALANCED: Config.SecurityConfig.PacketSignaturePolicy.ValueType  # 1
+        """
+        Broadcasts are signed, and NodeInfo and position even when unicast. Licensed (ham) mode has no PKI, so it
+        also signs the unicasts PKI would cover; its acks carry an ack proof instead of a signature.
+        Unsigned packets are accepted, including from nodes that have signed before, but an unsigned NodeInfo
+        does not change the name or role of a node that has signed before.
+        Recommended only on a mesh with no relays running firmware older than 2.8: those strip signatures, so a
+        signer's NodeInfo relayed through them arrives unsigned and its name and role changes are not applied.
+        The same holds for a node that has signed before and no longer signs.
+        """
+        PACKET_SIGNATURE_POLICY_STRICT: Config.SecurityConfig.PacketSignaturePolicy.ValueType  # 2
+        """
+        Broadcasts are signed, and NodeInfo and position even when unicast. Licensed (ham) mode has no PKI, so it
+        also signs the unicasts PKI would cover; its acks carry an ack proof instead of a signature.
+        Only packets with a verified signature, or PKI-encrypted packets, are accepted.
+        Unsigned packets are dropped, except acks and other routing packets, which carry their own proof,
+        traceroutes, and key verification messages, which the users' security number authenticates.
+        A signature from a node whose key is not yet known cannot be checked, and the packet is dropped,
+        except a traceroute.
+        """
+
         PUBLIC_KEY_FIELD_NUMBER: builtins.int
         PRIVATE_KEY_FIELD_NUMBER: builtins.int
         ADMIN_KEY_FIELD_NUMBER: builtins.int
@@ -1803,6 +2158,7 @@ class Config(google.protobuf.message.Message):
         SERIAL_ENABLED_FIELD_NUMBER: builtins.int
         DEBUG_LOG_API_ENABLED_FIELD_NUMBER: builtins.int
         ADMIN_CHANNEL_ENABLED_FIELD_NUMBER: builtins.int
+        PACKET_SIGNATURE_POLICY_FIELD_NUMBER: builtins.int
         public_key: builtins.bytes
         """
         The public key of the user's device.
@@ -1820,7 +2176,7 @@ class Config(google.protobuf.message.Message):
         """
         serial_enabled: builtins.bool
         """
-        Serial Console over the Stream API."
+        Serial Console over the Stream API.
         """
         debug_log_api_enabled: builtins.bool
         """
@@ -1830,6 +2186,11 @@ class Config(google.protobuf.message.Message):
         admin_channel_enabled: builtins.bool
         """
         Allow incoming device control over the insecure legacy admin channel.
+        """
+        packet_signature_policy: global___Config.SecurityConfig.PacketSignaturePolicy.ValueType
+        """
+        Determines whether this device signs the packets it sends, and which received packets it accepts.
+        See PacketSignaturePolicy.
         """
         @property
         def admin_key(self) -> google.protobuf.internal.containers.RepeatedScalarFieldContainer[builtins.bytes]:
@@ -1847,8 +2208,9 @@ class Config(google.protobuf.message.Message):
             serial_enabled: builtins.bool = ...,
             debug_log_api_enabled: builtins.bool = ...,
             admin_channel_enabled: builtins.bool = ...,
+            packet_signature_policy: global___Config.SecurityConfig.PacketSignaturePolicy.ValueType = ...,
         ) -> None: ...
-        def ClearField(self, field_name: typing.Literal["admin_channel_enabled", b"admin_channel_enabled", "admin_key", b"admin_key", "debug_log_api_enabled", b"debug_log_api_enabled", "is_managed", b"is_managed", "private_key", b"private_key", "public_key", b"public_key", "serial_enabled", b"serial_enabled"]) -> None: ...
+        def ClearField(self, field_name: typing.Literal["admin_channel_enabled", b"admin_channel_enabled", "admin_key", b"admin_key", "debug_log_api_enabled", b"debug_log_api_enabled", "is_managed", b"is_managed", "packet_signature_policy", b"packet_signature_policy", "private_key", b"private_key", "public_key", b"public_key", "serial_enabled", b"serial_enabled"]) -> None: ...
 
     @typing.final
     class SessionkeyConfig(google.protobuf.message.Message):
